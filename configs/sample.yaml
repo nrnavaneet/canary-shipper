@@ -1,0 +1,34 @@
+environments:
+  - name: staging
+    provider: kubernetes
+    namespace: "staging"
+    rollout:
+      strategy: canary
+      canaryPercent: 10
+      batchPercent: 30
+      maxBatches: 3
+      stepTimeoutSeconds: 300
+  - name: prod
+    provider: helm
+    namespace: "prod"
+    rollout:
+      strategy: canary
+      canaryPercent: 5
+      batchPercent: 25
+      maxBatches: 4
+      stepTimeoutSeconds: 420
+providers:
+  kubernetes:
+    type: kubernetes
+    kubeContext: gke-team-staging
+  helm:
+    type: helm
+    chartPath: "./charts/app"
+    releaseName: "app"
+    valuesFile: "./charts/values-prod.yaml"
+policies:
+  driftCheck: true
+  requireSignedImages: true
+
+
+
